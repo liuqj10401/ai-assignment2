@@ -77,7 +77,17 @@ def ordered_children(game: Game[S, A], state: S, evaluate: Evaluation[S]) -> lis
     for that player according to leaf_value: by decreasing value if MAX is to move, by
     increasing value if MIN is. Actions of equal value stay in the order of game.actions."""
     # TODO: generate all the children, and sort them (sorted is stable).
-    raise NotImplementedError("ordered_children")   # remove this line when you are done
+    ordered=[]
+    for action in game.actions(state):
+        next_state = game.result(state, action)
+        value = leaf_value(game, next_state, evaluate)
+        ordered.append((action, value))
+
+    if game.max_to_move(state):
+        ordered.sort(key=lambda x: x[1], reverse=True)
+    else:
+        ordered.sort(key=lambda x: x[1])
+    return 
 
 
 def alphabeta(game: Game[S, A], state: S, depth: int, evaluate: Evaluation[S],
@@ -93,7 +103,7 @@ def alphabeta(game: Game[S, A], state: S, depth: int, evaluate: Evaluation[S],
     ordered_children, but only where depth >= 2: where depth is 1 the children are leaves, and
     sorting them would cost evaluating them all, which is what pruning saves."""
     # TODO: like minimax, with alpha and beta.
-    raise NotImplementedError("alphabeta")   # remove this line when you are done
+    
 
 
 def alphabeta_decision(game: Game[S, A], state: S, depth: int, evaluate: Evaluation[S],
