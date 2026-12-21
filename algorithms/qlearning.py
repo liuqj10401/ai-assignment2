@@ -11,8 +11,10 @@ def epsilon_greedy(q: QTable[S, A], state: S, actions: list[A], epsilon: float) 
     """With probability epsilon, an action chosen uniformly at random (exploration); otherwise
     the greedy action, q.best_action (exploitation)."""
     # TODO: as in the lab.
-    raise NotImplementedError("epsilon_greedy")   # remove this line when you are done
-
+    if random.random() < epsilon:
+        return random.choice(actions)
+    else:
+        return q.best_action(state, actions)
 
 def q_learning(env: Environment[S, A], episodes: int, alpha: float, gamma: float, epsilon: float,
                q: Optional[QTable[S, A]] = None, history: Optional[list[float]] = None,
@@ -30,8 +32,26 @@ def q_learning(env: Environment[S, A], episodes: int, alpha: float, gamma: float
     episode is appended to it. An episode ends when the environment says so, or after max_steps
     steps."""
     # TODO: as in the lab (the signature is the same).
-    raise NotImplementedError("q_learning")   # remove this line when you are done
+    if q is None:
+        q = QTable[S, A]()
 
+    for _ in range(episodes):
+        state,done,step,total_reward = env.reset(), False,0, 0.0
+        while not done and step < max_steps:
+            actions =epsilon_greedy(q, state, env.actions(state), epsilon)
+            next_state, reward, done = env.step(state, actions)
+            total_reward += reward
+            step += 1
+            if done:    
+                target = reward
+            else:
+               target = reward + gamma*q.best_value(next_state,env.actions(next_state))
+            old= q.get(state, actions)
+            q.set(state, actions, old + alpha * (target - old))
+            state = next_state 
+        if history is not None:
+            history.append(total_reward) 
+    return q
 
 def learned_policy(mdp: MDP[S, A], q: QTable[S, A]) -> dict[S, A]:
     """Given: the greedy policy of q, for every state of mdp that is not terminal: the action with

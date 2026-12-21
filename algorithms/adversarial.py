@@ -80,14 +80,13 @@ def ordered_children(game: Game[S, A], state: S, evaluate: Evaluation[S]) -> lis
     ordered=[]
     for action in game.actions(state):
         next_state = game.result(state, action)
-        value = leaf_value(game, next_state, evaluate)
-        ordered.append((action, value))
+        ordered.append((action, next_state))
 
     if game.max_to_move(state):
-        ordered.sort(key=lambda x: x[1], reverse=True)
+        ordered.sort(key=lambda x: leaf_value(game, x[1], evaluate), reverse=True)
     else:
-        ordered.sort(key=lambda x: x[1])
-    return 
+        ordered.sort(key=lambda x: leaf_value(game, x[1], evaluate))
+    return ordered
 
 
 def alphabeta(game: Game[S, A], state: S, depth: int, evaluate: Evaluation[S],
