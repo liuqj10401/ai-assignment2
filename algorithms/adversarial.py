@@ -87,7 +87,7 @@ def ordered_children(game: Game[S, A], state: S, evaluate: Evaluation[S]) -> lis
         ordered.sort(key=lambda x: x[1], reverse=True)
     else:
         ordered.sort(key=lambda x: x[1])
-    return 
+    return ordered    
 
 
 def alphabeta(game: Game[S, A], state: S, depth: int, evaluate: Evaluation[S],
