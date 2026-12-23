@@ -26,4 +26,25 @@ def my_evaluation(state: State) -> float:
     #       boards of any size, and its value must stay strictly between -1 and 1. math.tanh(x)
     #       is strictly between -1 and 1, but rounds to exactly 1.0 (or -1.0) when x is larger
     #       than about 19 (or smaller than -19): scale x first.
-    raise NotImplementedError("my_evaluation")   # remove this line when you are done
+    b = state.board
+    rows, cols = len(b), len(b[0])
+
+    empty = len(empty_cells(b)) / (rows * cols)
+
+    weighted = sum(b[r][c] * (0.5 ** (r * cols + c)) for r in range(rows) for c in range(cols))
+    total = sum(b[r][c] for r in range(rows) for c in range(cols))
+    corner = weighted / total if total else 0.0
+
+    ordered = 0
+    for r in range(rows):
+        for c in range(cols):
+            if c + 1 < cols and b[r][c] >= b[r][c + 1]:
+                ordered += 1
+            if r + 1 < rows and b[r][c] >= b[r + 1][c]:
+                ordered += 1
+
+    pairs = rows * (cols - 1) + (rows - 1) * cols
+    mono = ordered / pairs if pairs else 0.0
+
+    score = 1.5 * empty + 2.0 * corner + 0.5 * mono - 2.0
+    return math.tanh(score)
