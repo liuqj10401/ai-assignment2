@@ -10,7 +10,6 @@ from core.qtable import QTable
 def epsilon_greedy(q: QTable[S, A], state: S, actions: list[A], epsilon: float) -> A:
     """With probability epsilon, an action chosen uniformly at random (exploration); otherwise
     the greedy action, q.best_action (exploitation)."""
-    # TODO: as in the lab.
     if random.random() < epsilon:
         return random.choice(actions)
     else:
@@ -31,7 +30,6 @@ def q_learning(env: Environment[S, A], episodes: int, alpha: float, gamma: float
     by default, a new table with all values at 0. history: if given, the total reward of each
     episode is appended to it. An episode ends when the environment says so, or after max_steps
     steps."""
-    # TODO: as in the lab (the signature is the same).
     if q is None:
         q = QTable[S, A]()
 

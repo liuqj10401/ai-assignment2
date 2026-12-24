@@ -76,9 +76,6 @@ def slide_row(row: Row) -> tuple[Row, int]:
         (2, 2, 2, 2) -> ((4, 4, 0, 0), 8)    each tile merges at most once
         (4, 4, 8, 0) -> ((8, 8, 0, 0), 8)    the new 8 does not merge with the old one
     """
-    # TODO: keep the tiles in order without the empty cells; then go through them
-    #       from the start, merging a tile with the next one when they are equal (and then
-    #       skipping both); finally, fill up with empty cells to the length of the row.
     nums = [x for x in row if x != 0]
     
     merged = []
@@ -101,9 +98,6 @@ def slide_row(row: Row) -> tuple[Row, int]:
 def slide(b: Board, direction: str) -> tuple[Board, int]:
     """The board after all its tiles slide in direction ("up", "down", "left" or "right"), and
     the points earned."""
-    # TODO: with slide_row. A move to the left slides every row; to the right, every
-    #       row reversed (reverse the result back). Up and down do the same with the columns,
-    #       which are the rows of transpose(b) (transpose the result back).
     if direction in ("left", "right"):
         grid = b
         reverse = (direction == "right")
@@ -134,14 +128,12 @@ def slide(b: Board, direction: str) -> tuple[Board, int]:
 def player_moves(b: Board) -> list[str]:
     """The player's legal moves: the directions that change the board, in the order of
     DIRECTIONS."""
-    # TODO: one line, with slide.
     return [direction for direction in DIRECTIONS if slide(b, direction)[0] != b]
 
 
 def computer_moves(b: Board) -> list[Placement]:
     """The computer's possible placements: a 2 or a 4 in any empty cell. In the order of
     empty_cells, and in each cell the 2 before the 4."""
-    # TODO: one line, with empty_cells.
     return [(r, c, tile) for r, c in empty_cells(b) for tile in (2, 4)]
 # ------------------------------------------------------------------ part A: the game
 
@@ -168,7 +160,6 @@ class Adversarial2048(Game[State, Action]):
 
     def actions(self, state: State) -> list[Action]:
         """The player's moves, or the computer's placements, depending on whose turn it is."""
-        # TODO: with player_moves and computer_moves.
         if self.max_to_move(state):
             return list(player_moves(state.board))
         else:
@@ -178,7 +169,6 @@ class Adversarial2048(Game[State, Action]):
         """The state after action: a move of the player slides the board (the points do not
         matter here); a placement of the computer puts its tile. Then it is the other side's
         turn."""
-        # TODO: a move is a str; a placement is a tuple. Use slide and place.
         if isinstance(action, str):
             new_board, _ = slide(state.board, action)
         else:
@@ -189,7 +179,6 @@ class Adversarial2048(Game[State, Action]):
     def is_terminal(self, state: State) -> bool:
         """True if the player has won (a tile of the target value), or if it is the player's turn
         and it cannot move."""
-        # TODO: with max_tile and player_moves.
         if max_tile(state.board) >= self.target:
             return True    
                           
@@ -202,5 +191,4 @@ class Adversarial2048(Game[State, Action]):
 
     def utility(self, state: State) -> float:
         """1 if the player has won, -1 if it has lost."""
-        # TODO: one line.
         return 1.0 if max_tile(state.board) >= self.target else -1.0

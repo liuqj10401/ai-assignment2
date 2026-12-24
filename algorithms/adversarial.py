@@ -23,7 +23,6 @@ def minimax(game: Game[S, A], state: S, depth: int, evaluate: Evaluation[S]) -> 
     """The minimax value of state, looking depth moves ahead: leaf_value if state is terminal
     or depth is 0; otherwise, the largest (MAX to move) or smallest (MIN to move) minimax value
     of the states after each action, looking depth - 1 moves ahead."""
-    # TODO: recursively, as in the lecture, with a depth limit.
     if game.is_terminal(state) or depth == 0:
         return leaf_value(game, state, evaluate)
 
@@ -48,7 +47,6 @@ def minimax_decision(game: Game[S, A], state: S, depth: int, evaluate: Evaluatio
     """The decision of the player to move in state (not terminal), looking depth >= 1 moves
     ahead: its minimax value, and an action that achieves it. If several actions do, the first
     one in the order of game.actions."""
-    # TODO: call minimax on the state after each action.
     best_action = None
     best_val = 0.0
 
@@ -77,7 +75,6 @@ def ordered_children(game: Game[S, A], state: S, evaluate: Evaluation[S]) -> lis
     """The actions of the player to move in state, each with the state it leads to, best first
     for that player according to leaf_value: by decreasing value if MAX is to move, by
     increasing value if MIN is. Actions of equal value stay in the order of game.actions."""
-    # TODO: generate all the children, and sort them (sorted is stable).
     children = [(action, game.result(state, action)) for action in game.actions(state)]
     children.sort(key=lambda item: leaf_value(game, item[1], evaluate), reverse=game.max_to_move(state))
     return children
@@ -95,7 +92,6 @@ def alphabeta(game: Game[S, A], state: S, depth: int, evaluate: Evaluation[S],
     pruning saves generating the remaining ones. With ordering, search them in the order of
     ordered_children, but only where depth >= 2: where depth is 1 the children are leaves, and
     sorting them would cost evaluating them all, which is what pruning saves."""
-    # TODO: like minimax, with alpha and beta.
     if game.is_terminal(state) or depth == 0:
         return leaf_value(game, state, evaluate)
 
@@ -127,8 +123,6 @@ def alphabeta_decision(game: Game[S, A], state: S, depth: int, evaluate: Evaluat
     ahead, with alpha-beta pruning: the same value as minimax_decision and, without ordering,
     the same action. With ordering (and depth >= 2), the actions are searched in the order of
     ordered_children, and of equal values, the first one searched is chosen."""
-    # TODO: like minimax_decision, keeping alpha (or beta) up to date at
-    #       the root.
     if ordered and depth >= 2:
         children: Iterable[tuple[A, S]] = ordered_children(game, state, evaluate)
     else:
