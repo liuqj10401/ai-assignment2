@@ -6,9 +6,9 @@
 
 | Name | Student ID | Main contributions |
 |---|---|---|
-| | | |
-| | | |
-| | | |
+| Qijian Liu | 999014632 | Implemented Part A, the minimax-related parts of Part B, and Part D; reviewed and revised the report. |
+| Hansong Qi | 999014491 | Implemented the remaining parts of Part B, including `my_evaluation`; ran the experiments and wrote the report, and cleaned up the code before submission. |
+| Hanshen Chen | 999015811 | Completed Part C. |
 
 ## Part A: the game
 
@@ -296,15 +296,15 @@ alpha = 0.2, epsilon = 0.1, gamma = 1. After every 10% of the episodes:
 
 ### Question 8
 
-On `2x2` to `16` (where the optimal win probability is 0.8418), both initializations learn near-optimal play within 20,000 episodes, ending at greedy win probabilities of 0.8418 with initial Q-values of 0 and 0.8417 with initial Q-values of 1. On `2x3` to `64` (optimal 0.7224), initial Q-values of 0 never learn to win, staying at 0.000 while learning and 0.0003 greedy across all 200,000 episodes. By contrast, initial Q-values of 1 climb steadily from 0.1898 at 20,000 episodes to 0.6369 at 200,000 episodes.
+On 2x2 to 16 both initializations learn near-optimal play within 20,000 episodes. Initial Q-values of 0 end with greedy win probability 0.8418 and initial Q-values of 1 end at 0.8417, close to the optimal value 0.8418. On 2x3 to 64 initial Q-values of 0 never learn to win. The greedy win probability stays at 0.0003 and the win fraction while learning stays at 0.000 across all 200,000 episodes. With initial Q-values of 1 the greedy win probability climbs steadily from 0.1898 at 20,000 episodes to 0.6369 at 200,000 episodes, against the optimal value 0.7224.
 
-On `2x2` to `16`, games are short enough that even random moves quickly stumble into wins and propagate positive Q-values back. On `2x3` to `64`, however, rewards are sparse—only making 64 gives reward 1 and every other move gives 0—and winning takes a much longer sequence of merges. Starting at 0, losing episodes just update 0 toward 0. During training, `QTable.best_action` breaks ties randomly, so when all Q-values are 0 the agent wanders randomly and almost never reaches 64. For the exact greedy-policy evaluation, `learned_policy` breaks ties by picking the first legal action, so the evaluated greedy policy has the same 0.0003 win probability as `first legal move`.
+On 2x2 to 16 games are short, so even random moves quickly reach winning states and propagate positive Q-values back. On 2x3 to 64 only making 64 gives reward 1 and every other move gives 0, and winning needs a much longer sequence of merges. Starting from 0, losing episodes just update 0 toward 0. While all Q-values are 0, `QTable.best_action` breaks ties randomly, so during training the agent wanders and almost never reaches 64. The exact greedy evaluation uses `learned_policy`, which breaks ties by picking the first legal action, so the reported greedy value 0.0003 is the same as the win probability of the first legal move.
 
-In contrast, starting Q-values at 1 uses optimistic initialization. Early non-terminal moves stay at `Q = 1` because their target is `reward 0 + gamma(1) * max Q(1) = 1`. When a move leads to a losing terminal state, its target is 0, pulling that action's Q-value down to `1 - alpha = 0.8` (since `alpha = 0.2`), and those drops propagate back. Once a tried action falls below 1, greedy selection switches to untried actions still at 1, forcing broad exploration until winning paths to 64 are found.
+Initial Q-values of 1 act as optimistic initialization. Early non-terminal moves stay at Q-value 1 because their target is reward 0 plus gamma times max Q, which is 1. When a move leads to a losing terminal state its target is 0, so its Q-value drops to 1 minus alpha, which is 0.8 with alpha = 0.2. Once a tried action falls below 1, greedy selection switches to untried actions still at 1, which forces wide exploration until winning paths to 64 are found.
 
-The win fraction while learning stays lower than the greedy win probability (for example, 0.313 vs 0.6369 at 200,000 episodes on `2x3` to `64`) for two reasons. First, Q-learning is off-policy: during training the agent uses `epsilon`-greedy with `epsilon = 0.1`, and taking a random move 10% of the time over dozens of turns easily ruins winning boards, whereas the greedy policy makes no random moves. Second, `while learning` is averaged over the entire preceding checkpoint block while the Q-table was still improving, whereas `greedy` evaluates the Q-table at the end of that block.
+At 200,000 episodes on 2x3 to 64 the win fraction while learning is 0.313 while the greedy win probability is 0.6369. It stays lower for two reasons. During training the agent uses epsilon-greedy with epsilon = 0.1, so a random move 10% of the time over dozens of turns can ruin a winning board, while the greedy policy makes no random moves. Also the win fraction while learning is averaged over the whole preceding block of episodes while the Q-table was still improving, whereas the greedy value is evaluated at the end of that block.
 
-Out of 196 non-terminal states on `2x2` to `16`, learning visited 183 states (93.4%) with initial Q-values of 0 and 195 (99.5%) with initial Q-values of 1. Out of 24,282 non-terminal states on `2x3` to `64`, initial 0 visited 12,868 states (53.0%), while initial 1 visited 19,077 (78.6%), confirming that optimistic initialization drives much broader exploration.
+On 2x2 to 16 learning visited 183 of the 196 non-terminal states with initial Q-values of 0 and 195 with initial Q-values of 1. On 2x3 to 64 it visited 12,868 of the 24,282 states with initial 0 and 19,077 with initial 1. Optimistic initialization therefore explores many more states.
 ## Use of AI tools
 
-Which AI tools did you use, and for what? If you did not use any, say so.
+We used AI assistants as a learning aid and for checking our work. We used them to review and better understand the concepts and algorithms from the lecture slides, to help locate and debug errors in our code, to check the grammar and wording of this report, and to learn Python syntax and features used in the implementation.
