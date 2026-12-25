@@ -77,16 +77,16 @@ def slide_row(row: Row) -> tuple[Row, int]:
         (4, 4, 8, 0) -> ((8, 8, 0, 0), 8)    the new 8 does not merge with the old one
     """
     nums = [x for x in row if x != 0]
-    
+
     merged = []
     points = 0
     i = 0
     while i < len(nums):
         if i + 1 < len(nums) and nums[i] == nums[i + 1]:
-            new = nums[i] * 2
-            merged.append(new)
-            points += new       
-            i += 2              
+            new_tile = nums[i] * 2
+            merged.append(new_tile)
+            points += new_tile
+            i += 2
         else:
             merged.append(nums[i])
             i += 1
@@ -94,16 +94,19 @@ def slide_row(row: Row) -> tuple[Row, int]:
     # Fill the rest of the row with zeros
     merged += [0] * (len(row) - len(merged))
     return tuple(merged), points
-    
+
+
 def slide(b: Board, direction: str) -> tuple[Board, int]:
     """The board after all its tiles slide in direction ("up", "down", "left" or "right"), and
     the points earned."""
     if direction in ("left", "right"):
         grid = b
-        reverse = (direction == "right")
+        reverse = direction == "right"
+        transpose_back = False
     elif direction in ("up", "down"):
-        grid =  transpose(b)     
-        reverse = (direction == "down")
+        grid = transpose(b)
+        reverse = direction == "down"
+        transpose_back = True
     else:
         raise ValueError(f"there are no such direction in 2048: {direction}")
 
@@ -111,16 +114,15 @@ def slide(b: Board, direction: str) -> tuple[Board, int]:
     new_grid = []
     for row in grid:
         if reverse:
-            slid, pts = slide_row(row[::-1])
+            slid, points = slide_row(row[::-1])
             slid = slid[::-1]
         else:
-            slid, pts = slide_row(row)
+            slid, points = slide_row(row)
         new_grid.append(slid)
-        total += pts
-
+        total += points
 
     result = tuple(new_grid)
-    if direction in ("up", "down"):
+    if transpose_back:
         result = transpose(result)
     return result, total
 
@@ -135,7 +137,10 @@ def computer_moves(b: Board) -> list[Placement]:
     """The computer's possible placements: a 2 or a 4 in any empty cell. In the order of
     empty_cells, and in each cell the 2 before the 4."""
     return [(r, c, tile) for r, c in empty_cells(b) for tile in (2, 4)]
+
+
 # ------------------------------------------------------------------ part A: the game
+
 
 @dataclass(frozen=True)
 class State:
@@ -175,19 +180,13 @@ class Adversarial2048(Game[State, Action]):
             new_board = place(state.board, action)
 
         return State(new_board, not state.player_to_move)
-    
+
     def is_terminal(self, state: State) -> bool:
         """True if the player has won (a tile of the target value), or if it is the player's turn
         and it cannot move."""
         if max_tile(state.board) >= self.target:
-            return True    
-                          
-        if state.player_to_move:
-            moves = player_moves(state.board)
-            if not moves:
-                return True
-                       
-        return False
+            return True
+        return state.player_to_move and not player_moves(state.board)
 
     def utility(self, state: State) -> float:
         """1 if the player has won, -1 if it has lost."""
