@@ -15,6 +15,7 @@ def epsilon_greedy(q: QTable[S, A], state: S, actions: list[A], epsilon: float) 
     else:
         return q.best_action(state, actions)
 
+
 def q_learning(env: Environment[S, A], episodes: int, alpha: float, gamma: float, epsilon: float,
                q: Optional[QTable[S, A]] = None, history: Optional[list[float]] = None,
                max_steps: int = 1000) -> QTable[S, A]:
@@ -34,22 +35,26 @@ def q_learning(env: Environment[S, A], episodes: int, alpha: float, gamma: float
         q = QTable[S, A]()
 
     for _ in range(episodes):
-        state,done,step,total_reward = env.reset(), False,0, 0.0
-        while not done and step < max_steps:
-            actions =epsilon_greedy(q, state, env.actions(state), epsilon)
-            next_state, reward, done = env.step(state, actions)
+        state = env.reset()
+        done = False
+        steps_taken = 0
+        total_reward = 0.0
+        while not done and steps_taken < max_steps:
+            action = epsilon_greedy(q, state, env.actions(state), epsilon)
+            next_state, reward, done = env.step(state, action)
             total_reward += reward
-            step += 1
-            if done:    
+            steps_taken += 1
+            if done:
                 target = reward
             else:
-               target = reward + gamma*q.best_value(next_state,env.actions(next_state))
-            old= q.get(state, actions)
-            q.set(state, actions, old + alpha * (target - old))
-            state = next_state 
+                target = reward + gamma * q.best_value(next_state, env.actions(next_state))
+            old_value = q.get(state, action)
+            q.set(state, action, old_value + alpha * (target - old_value))
+            state = next_state
         if history is not None:
-            history.append(total_reward) 
+            history.append(total_reward)
     return q
+
 
 def learned_policy(mdp: MDP[S, A], q: QTable[S, A]) -> dict[S, A]:
     """Given: the greedy policy of q, for every state of mdp that is not terminal: the action with
