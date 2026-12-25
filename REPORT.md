@@ -121,7 +121,7 @@ Both return the same value because alpha-beta only stops after hitting a bound t
 
 #### 2. Ordering
 
-rdering is skipped at depth 1. With `empty cells`, it saved states at even depths 2, 4, and 6 (for example, from 2,199 down to 1,798 at depth 4), but generated more states at odd depths 3 and 5. With `my_evaluation`, it helped at depths 2 and 4, and hurt at depths 3, 5, and 6 (where depth 6 rose from 55,577 to 61,664).
+Ordering is skipped at depth 1. With `empty cells`, it saved states at even depths 2, 4, and 6 (for example, from 2,199 down to 1,798 at depth 4), but generated more states at odd depths 3 and 5. With `my_evaluation`, it helped at depths 2 and 4, and hurt at depths 3, 5, and 6 (where depth 6 rose from 55,577 to 61,664).
 
 Ordering has to generate and score all children up front, while unordered alpha-beta generates them lazily and skips pruned ones. Player (MAX) nodes have at most 4 moves so sorting them is cheap, while computer (MIN) nodes have two placements per empty cell. At depth 2, ordering only runs at the MAX root, so it pays off. At odd depths 3 and 5, the layer with remaining depth 2 (the widest layer where ordering runs) is a MIN layer, so ordering forces generating every computer placement there. At depth 6, however, the layer with remaining depth 2 is MAX, not MIN. For `empty_cells_evaluation`, all non-terminal computer placements at a MIN node leave the same number of empty cells, so they tie and sorting does nothing while still generating them all. For `my_evaluation`, the 1-ply score at MIN layers is not accurate enough to recover the extra generation cost; this explains the regressions at depths 5 and 6, where depth 6 still pays for ordering at higher MIN layers (remaining depths 3 and 5) even though its layer with remaining depth 2 is MAX.
 
@@ -305,6 +305,7 @@ Initial Q-values of 1 act as optimistic initialization. Early non-terminal moves
 At 200,000 episodes on 2x3 to 64 the win fraction while learning is 0.313 while the greedy win probability is 0.6369. It stays lower for two reasons. During training the agent uses epsilon-greedy with epsilon = 0.1, so a random move 10% of the time over dozens of turns can ruin a winning board, while the greedy policy makes no random moves. Also the win fraction while learning is averaged over the whole preceding block of episodes while the Q-table was still improving, whereas the greedy value is evaluated at the end of that block.
 
 On 2x2 to 16 learning visited 183 of the 196 non-terminal states with initial Q-values of 0 and 195 with initial Q-values of 1. On 2x3 to 64 it visited 12,868 of the 24,282 states with initial 0 and 19,077 with initial 1. Optimistic initialization therefore explores many more states.
+
 ## Use of AI tools
 
 We used AI assistants as a learning aid and for checking our work. We used them to review and better understand the concepts and algorithms from the lecture slides, to help locate and debug errors in our code, to check the grammar and wording of this report, and to learn Python syntax and features used in the implementation.
